@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MethodSteps, NotWeDoList, Transcript } from "@/components/graphics";
-import { Container, CtaBand, DotGrid, Heading, Mark, PageIntro } from "@/components/ui";
+import { Container, CtaBand, Heading, Mark, PageIntro, Section } from "@/components/ui";
 import { metodo } from "@/content/metodo";
 import { getLang, pageMetadata } from "@/lib/locale";
 
@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const layerBg = ["bg-ps", "bg-ob", "bg-ac"];
+const guaranteeBg = ["bg-ps", "bg-cream", "bg-ob", "bg-ac"];
 
 export default async function MetodoPage() {
   const lang = await getLang();
@@ -18,6 +19,7 @@ export default async function MetodoPage() {
     <>
       <PageIntro
         lang={lang}
+        photo="notes"
         label={t.intro.label}
         title={
           <>
@@ -29,61 +31,62 @@ export default async function MetodoPage() {
         aside={<Transcript lang={lang} />}
       />
 
-      <section className="pt-20 sm:pt-28">
+      {/* Il percorso: i quattro passaggi su un grande tratto limone, come una strada */}
+      <section className="bg-white py-20 sm:py-28">
         <Container>
           <Heading label={t.flow.label} className="max-w-[900px]">
             {t.flow.title}
           </Heading>
-          <div className="mt-12">
-            <MethodSteps lang={lang} />
-          </div>
+        </Container>
+        <Container className="relative isolate mt-14">
+          <MethodSteps lang={lang} />
         </Container>
       </section>
 
-      <section className="mt-20 bg-cream-2 py-20 sm:mt-28 sm:py-28">
+      {/* I tre livelli: schede bianche con l'icona pastello */}
+      <section className="bg-cream py-20 sm:py-28">
         <Container>
           <Heading label={t.architecture.label} className="max-w-3xl">
             {t.architecture.title}
           </Heading>
           <ol className="mt-12 grid gap-5 md:grid-cols-3">
             {t.architecture.layers.map(([id, title, d], i) => (
-              <li key={id} className={`flex flex-col rounded-2xl p-7 ${layerBg[i % layerBg.length]}`}>
-                <span className="inline-flex h-12 w-fit items-center rounded-full bg-white px-4 font-mono text-[15px] font-medium">{id}</span>
-                <h3 className="display mt-6 text-[24px]">{title}</h3>
-                <p className="mt-3 leading-relaxed text-ink/80">{d}</p>
+              <li key={id} className="reveal flex flex-col rounded-card bg-white p-7">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-xl font-mono text-[15px] font-medium ${layerBg[i % layerBg.length]}`}>{id}</span>
+                <h3 className="display mt-7 text-[24px]">{title}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-body">{d}</p>
               </li>
             ))}
           </ol>
           <p className="mt-8 max-w-3xl leading-relaxed text-body">{t.architecture.note}</p>
+
+          {/* Le garanzie: pannello viola con le tessere pastello, come i risultati del riferimento */}
+          <div className="reveal relative isolate mt-16 grid gap-12 overflow-hidden rounded-card bg-night px-6 py-14 text-white sm:px-12 sm:py-16 lg:grid-cols-[1fr_1.4fr]">
+            <div>
+              <Section dark>{t.guarantees.label}</Section>
+              <h2 className="display mt-5 text-balance text-[clamp(32px,4.2vw,48px)]">{t.guarantees.title}</h2>
+            </div>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              {t.guarantees.items.map(([title, d], i) => (
+                <div key={title} className={`rounded-card p-6 text-ink ${guaranteeBg[i % guaranteeBg.length]}`}>
+                  <dt className="display text-[21px]">{title}</dt>
+                  <dd className="mt-2 text-[15px] leading-relaxed text-ink/80">{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </Container>
       </section>
 
-      <Container className="pt-20 sm:pt-28">
-        <section className="relative isolate grid gap-12 overflow-hidden rounded-[20px] bg-night px-6 py-14 text-white sm:px-12 sm:py-20 lg:grid-cols-[1fr_1.4fr]">
-          <DotGrid className="text-white/[0.07]" />
-          <div>
-            <p className="text-[14px] font-medium text-ob">{t.guarantees.label}</p>
-            <h2 className="display mt-3 text-balance text-[clamp(32px,4.2vw,48px)]">{t.guarantees.title}</h2>
-          </div>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            {t.guarantees.items.map(([title, d]) => (
-              <div key={title} className="rounded-[20px] bg-white/10 p-6 ring-1 ring-white/15">
-                <dt className="display text-[21px]">{title}</dt>
-                <dd className="mt-2 leading-relaxed text-white/80">{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      </Container>
-
-      <section className="pt-20 sm:pt-28">
-        <Container className="flex flex-wrap gap-12">
-          <Heading label={t.limits.label} className="flex-[1_1_360px]">
+      {/* Confini: cosa lo strumento non fa, una riga per voce */}
+      <section className="bg-white py-20 sm:py-28">
+        <Container className="flex items-end justify-between gap-8">
+          <Heading label={t.limits.label} className="max-w-[720px]">
             {t.limits.title}
           </Heading>
-          <div className="min-w-0 flex-[1.3_1_520px]">
-            <NotWeDoList lang={lang} />
-          </div>
+        </Container>
+        <Container className="mt-12">
+          <NotWeDoList lang={lang} />
         </Container>
       </section>
 

@@ -1,37 +1,44 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import { useActionState } from "react";
+import type { Kind } from "@/lib/api";
+import { login, type FormState } from "@/lib/auth-actions";
 
-// Ambiente di esempio: l'accesso porta direttamente al portale, senza verifica.
-export function LoginForm() {
-  const router = useRouter();
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    router.push("/portal");
-  }
-  const field = "h-12 w-full rounded-lg bg-white px-4 text-[15px] ring-1 ring-inset ring-ink/15 transition-shadow placeholder:text-body/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
+/** Accesso a portale (clienti) e console (staff): stesso modulo, sessioni diverse */
+export function LoginForm({ kind, next, dark = false }: { kind: Kind; next?: string; dark?: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(login.bind(null, kind), {});
+  const field = `h-12 w-full rounded-xl px-4 text-[15px] ring-1 ring-inset transition-shadow focus:outline-none focus-visible:ring-2 ${
+    dark ? "bg-white/[0.06] text-white ring-white/15 focus-visible:ring-ac" : "bg-white ring-line focus-visible:ring-violet"
+  }`;
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-4">
+      {next && <input type="hidden" name="next" value={next} />}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="email" className="text-[14px] font-medium">
-          Email aziendale
+          {kind === "staff" ? "Email Synapsi" : "Email aziendale"}
         </label>
-        <input id="email" type="email" autoComplete="email" defaultValue="c.venturi@esempio.it" className={field} />
+        <input id="email" name="email" type="email" autoComplete="username" required className={field} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-baseline justify-between">
-          <label htmlFor="password" className="text-[14px] font-medium">
-            Password
-          </label>
-          <span className="text-[13px] text-violet underline underline-offset-4">Password dimenticata?</span>
-        </div>
-        <input id="password" type="password" autoComplete="current-password" defaultValue="esempio-portale" className={field} />
+        <label htmlFor="password" className="text-[14px] font-medium">
+          Password
+        </label>
+        <input id="password" name="password" type="password" autoComplete="current-password" required className={field} />
       </div>
-      <button type="submit" className="mt-2 inline-flex h-12 items-center justify-center rounded-full bg-violet text-[15px] font-medium text-white transition-colors hover:bg-violet-dark">
-        Accedi
+      {state.error && (
+        <p role="alert" className={`rounded-xl px-4 py-3 text-[14px] ${dark ? "bg-white/[0.08] text-white" : "border border-line bg-cream-2"}`}>
+          {state.error}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={pending}
+        className={`mt-2 inline-flex h-12 items-center justify-center rounded-xl text-[15px] font-medium transition-colors disabled:opacity-60 ${
+          dark ? "bg-orange text-ink hover:bg-orange-dark" : "bg-violet text-white hover:bg-violet-dark"
+        }`}
+      >
+        {pending ? "Accesso in corso…" : "Accedi"}
       </button>
-      <p className="text-center text-[13px] text-body">Dopo la password vi chiederemo un codice inviato via email.</p>
     </form>
   );
 }

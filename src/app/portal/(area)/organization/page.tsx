@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { OrgMap } from "@/components/graphics";
 import { Card, DownloadLink, PageHeader, Stat } from "@/components/portal/ui";
-import { checkups, formatDate } from "@/lib/portal";
+import { formatDate } from "@/lib/portal";
+import { getPortal, requireSection } from "@/lib/portal-area";
+import { getOrganization } from "@/lib/portal-data";
 
 export const metadata: Metadata = { title: "Organizzazione" };
 
+// TODO: indici, leve e schede di reparto non sono ancora nel database (il server dà solo check-up e report): da dove li leggiamo?
 const priorities = [
   {
     area: "Produzione · Logistica",
@@ -26,15 +29,34 @@ const priorities = [
   },
 ];
 
-export default function OrganizzazionePage() {
-  const current = checkups[0];
+export default async function OrganizzazionePage() {
+  await requireSection("organization");
+  const [{ area }, { checkups, reports }] = await Promise.all([getPortal(), getOrganization()]);
+  const canDownload = area.sections.includes("reports");
+  const available = new Set(reports.map((r) => r.id));
+  // Il check-up mostrato è l'ultimo consegnato; quelli pianificati o in corso non hanno ancora una data di consegna
+  const current = checkups.filter((c) => c.status === "Consegnato").sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
+
+  if (!current?.date) {
+    return (
+      <>
+        <PageHeader eyebrow="Chimeria" title="Organizzazione" />
+        <Card>
+          <p className="text-[14px] leading-relaxed text-body">
+            Nessun check-up organizzativo consegnato in quest’area. La mappa dei reparti compare qui dopo la revisione e la firma dello psicologo.
+          </p>
+        </Card>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader
         eyebrow="Chimeria"
         title="Organizzazione"
         lead="Chimeria Core: ogni reparto letto sulle dodici aree. Ogni numero porta la sua base, ogni cella rimanda agli episodi raccolti nei colloqui."
-        actions={<DownloadLink id={current.id} variant="solid" label="Scarica il report" />}
+        actions={canDownload && available.has(current.id) && <DownloadLink id={current.id} variant="solid" label="Scarica il report" />}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -57,7 +79,7 @@ export default function OrganizzazionePage() {
                     </span>
                     {p.area}
                   </span>
-                  <span className={`rounded-md px-2.5 py-0.5 text-[12px] font-semibold text-ink ${p.level === "Sviluppo" ? "bg-ip" : "bg-ob"}`}>{p.level}</span>
+                  <span className={`rounded-md px-2 py-0.5 text-[12px] font-semibold text-ink ${p.level === "Sviluppo" ? "bg-ip" : "bg-ob"}`}>{p.level}</span>
                 </div>
                 <p className="mt-2 text-[15px] font-medium">{p.title}</p>
                 <p className="mt-1 text-[14px] leading-relaxed text-body">{p.text}</p>
@@ -81,7 +103,11 @@ export default function OrganizzazionePage() {
                 <span className="block text-[15px] font-medium">{name}</span>
                 <span className="text-[13px] text-body">{n}</span>
               </span>
-              {id ? <DownloadLink id={id} label="Scheda PDF" variant="ghost" /> : <span className="text-[13px] text-body">Nel report per il committente</span>}
+              {id && canDownload && available.has(id) ? (
+                <DownloadLink id={id} label="Scheda PDF" variant="ghost" />
+              ) : (
+                <span className="text-[13px] text-body">Nel report per il committente</span>
+              )}
             </li>
           ))}
         </ul>
@@ -103,11 +129,11 @@ export default function OrganizzazionePage() {
               {checkups.map((c) => (
                 <tr key={c.id}>
                   <td className="px-5 py-3 font-medium">{c.label}</td>
-                  <td className="px-3 py-3 text-body">{formatDate(c.date)}</td>
+                  <td className="px-3 py-3 text-body">{c.date ? formatDate(c.date) : c.status}</td>
                   <td className="px-3 py-3 text-body">{c.departments}</td>
                   <td className="px-3 py-3 text-body">{c.interviews}</td>
                   <td className="px-5 py-3 text-right">
-                    <DownloadLink id={c.id} label="PDF" variant="ghost" />
+                    {canDownload && available.has(c.id) ? <DownloadLink id={c.id} label="PDF" variant="ghost" /> : <span className="text-[13px] text-body">—</span>}
                   </td>
                 </tr>
               ))}

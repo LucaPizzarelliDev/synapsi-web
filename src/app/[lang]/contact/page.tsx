@@ -14,11 +14,11 @@ export default async function ContattiPage() {
   const lang = await getLang();
   const t = contatti[lang];
   return (
-    <section>
+    <section className="bg-white">
       <Container className="grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
         <div>
           <Section>{t.label}</Section>
-          <Display as="h1" className="mt-5 text-[clamp(2.75rem,4.8vw,4.5rem)]">
+          <Display as="h1" className="mt-6 text-[clamp(2.75rem,4.8vw,4.5rem)]">
             {t.title.before}
             <Mark code="OB">{t.title.mark}</Mark>
           </Display>
@@ -27,15 +27,15 @@ export default async function ContattiPage() {
             {[
               [
                 t.details.email,
-                <a key="e" href={`mailto:${contact.email}`} className="font-medium text-violet underline underline-offset-4 hover:text-violet-dark">
+                <a key="e" href={`mailto:${contact.email}`} className="font-medium underline underline-offset-4 hover:text-body">
                   {contact.email}
                 </a>,
-                "bg-white",
+                "bg-cream",
               ],
-              [t.details.address, contact.address, "bg-cream-2"],
+              [t.details.address, contact.address, "bg-ps"],
               [t.details.privacy, t.details.privacyText, "bg-ac"],
             ].map(([k, v, bg], i) => (
-              <div key={i} className={`rounded-[20px] px-5 py-4 ${bg}`}>
+              <div key={i} className={`rounded-card px-6 py-5 ${bg}`}>
                 <dt className="text-[14px] font-medium text-ink/70">{k}</dt>
                 <dd className="mt-1.5 leading-relaxed">{v}</dd>
               </div>

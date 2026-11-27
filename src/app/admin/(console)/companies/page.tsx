@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyMark, DealBadge, ProductChips } from "@/components/admin/ui";
 import { ActionLink, PageHeader } from "@/components/portal/ui";
-import { companies, dealStages } from "@/lib/admin";
-import { formatDate } from "@/lib/portal";
+import { dealStages } from "@/lib/admin";
+import { formatDay, getCompanies } from "@/lib/console";
 
 export const metadata: Metadata = { title: "Aziende e trattative" };
 
-export default function AziendePage() {
+export default async function AziendePage() {
+  const companies = await getCompanies();
   return (
     <>
       <PageHeader
@@ -25,9 +26,9 @@ export default function AziendePage() {
       <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         <div className="grid min-w-[1050px] grid-cols-5 gap-3">
           {dealStages.map((stage) => {
-            const list = companies.filter((c) => c.deal.stage === stage);
+            const list = companies.filter((c) => c.deal?.stage === stage);
             return (
-              <section key={stage} aria-label={stage} className="rounded-2xl bg-cream-2/70 p-2.5">
+              <section key={stage} aria-label={stage} className="rounded-[24px] bg-cream-2/70 p-2.5">
                 <h2 className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
                   <DealBadge stage={stage} />
                   <span className="text-[13px] tabular-nums text-body">{list.length}</span>
@@ -35,17 +36,17 @@ export default function AziendePage() {
                 <ul className="flex flex-col gap-2">
                   {list.map((c) => (
                     <li key={c.id}>
-                      <Link href={`/admin/companies/${c.id}`} className="block rounded-2xl bg-white p-3.5 shadow-[0_0_0_1px_rgba(28,26,24,0.06)] transition-transform hover:-translate-y-0.5">
+                      <Link href={`/admin/companies/${c.id}`} className="block rounded-[24px] bg-white p-3.5 shadow-[0_0_0_1px_rgba(28,26,24,0.06)] transition-transform hover:-translate-y-0.5">
                         <span className="flex items-center gap-2.5">
-                          <CompanyMark short={c.short} className="h-8 w-8 rounded-lg text-[11px]" />
+                          <CompanyMark short={c.short} className="h-8 w-8 rounded-full text-[11px]" />
                           <span className="min-w-0 text-[14px] font-medium leading-tight">{c.name}</span>
                         </span>
                         <span className="mt-2.5 block">
-                          <ProductChips products={c.deal.interest} />
+                          <ProductChips products={c.deal?.interest ?? []} />
                         </span>
                         <span className="mt-2.5 flex justify-between gap-2 text-[12px] text-body">
-                          <span>{formatDate(c.deal.updated).replace(/ \d{4}$/, "")}</span>
-                          {stage === "Vinta" && <span>{c.areas.length ? `${c.areas.length} ${c.areas.length === 1 ? "area" : "aree"}` : "Nessuna area"}</span>}
+                          <span>{c.deal && formatDay(c.deal.updated, { year: false })}</span>
+                          {stage === "Vinta" && <span>{c.areasCount ? `${c.areasCount} ${c.areasCount === 1 ? "area" : "aree"}` : "Nessuna area"}</span>}
                         </span>
                       </Link>
                     </li>

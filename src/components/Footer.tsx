@@ -7,39 +7,40 @@ import { contact } from "@/lib/site";
 export function Footer({ lang }: { lang: Locale }) {
   const { footer, services, nav, header } = shared[lang];
   return (
-    <footer className="bg-night text-white/80">
-      <div className="mx-auto grid w-full max-w-[1240px] gap-10 px-4 py-16 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="bg-night text-white">
+      <div className="mx-auto grid w-full max-w-[1240px] gap-10 px-4 pb-14 pt-20 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:px-[72px] lg:pt-24">
         <div>
-          <Logo href={localize(lang, "/")} light />
-          <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed">{footer.claim}</p>
+          <h2 className="display text-[28px]">{footer.contacts}</h2>
+          <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-white/70">{footer.claim}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a href={`mailto:${contact.email}`} className="inline-flex h-11 items-center px-5 text-[14px] text-white/85 ring-1 ring-inset ring-white/25 hover:ring-white">
+              {contact.email}
+            </a>
+            <Link href={localize(lang, "/contact")} className="inline-flex h-11 items-center bg-orange px-5 text-[14px] font-medium text-night hover:bg-orange-dark">
+              {header.cta}
+            </Link>
+          </div>
         </div>
-        <FooterList title={footer.services} items={services.map((s) => ({ href: localize(lang, s.href), label: s.label }))} />
+        <FooterList title={footer.services} items={services.map((s) => ({ href: localize(lang, s.href), label: s.product }))} />
         <FooterList
           title={footer.explore}
           items={[...nav.map((n) => ({ href: localize(lang, n.href), label: n.label })), { href: "/portal/login", label: header.clientArea }]}
         />
         <div>
-          <h2 className="text-[14px] font-medium text-white">{footer.contacts}</h2>
-          <address className="mt-4 space-y-2 text-[15px] not-italic">
-            <p>
-              <a href={`mailto:${contact.email}`} className="text-white underline underline-offset-4 hover:text-ob">
-                {contact.email}
-              </a>
-            </p>
-            <p>{contact.address}</p>
-            <p>{footer.place}</p>
-          </address>
+          <h2 className="text-[13px] font-medium text-orange">{footer.guarantees}</h2>
+          <ul className="mt-5 space-y-3 text-[14px] text-white/70">
+            {footer.guaranteeItems.map((g) => (
+              <li key={g}>{g}</li>
+            ))}
+            <li>{contact.address}</li>
+          </ul>
         </div>
       </div>
-      <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-4 border-t border-white/15 px-4 py-6 text-[13px] sm:px-8">
-        <ul aria-label={footer.guarantees} className="flex flex-wrap gap-2">
-          {footer.guaranteeItems.map((g) => (
-            <li key={g} className="rounded-full bg-white/10 px-3 py-1">
-              {g}
-            </li>
-          ))}
-        </ul>
-        <p>© Synapsi Analytics</p>
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-8 lg:px-[72px]">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-rule-dark pb-12 pt-8 text-[14px]">
+          <Logo href={localize(lang, "/")} light />
+          <p className="text-white/60">© Synapsi Analytics</p>
+        </div>
       </div>
     </footer>
   );
@@ -48,8 +49,8 @@ export function Footer({ lang }: { lang: Locale }) {
 function FooterList({ title, items }: { title: string; items: { href: string; label: string }[] }) {
   return (
     <div>
-      <h2 className="text-[14px] font-medium text-white">{title}</h2>
-      <ul className="mt-4 space-y-2 text-[15px]">
+      <h2 className="text-[13px] font-medium text-orange">{title}</h2>
+      <ul className="mt-5 space-y-3 text-[14px] text-white/70">
         {items.map((i) => (
           <li key={i.href}>
             <Link href={i.href} className="hover:text-white">

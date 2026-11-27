@@ -1,55 +1,144 @@
 @import "tailwindcss";
 
-/* Stile del sito: sobrio, da studio professionale. Fondo caldo, angoli contenuti, colore dei codici usato con misura.
-   Nessuna decorazione fuori tema: i grafici mostrano pezzi del metodo (colloqui, codici, report, firma). */
+/* Due stili sullo stesso sistema di token. Portale e console: i valori di @theme qui sotto.
+   Sito pubblico (<html class="site">): elegante e squadrato, ridefinisce colori, caratteri e raggi più in basso. */
 
 @theme inline {
-  --font-display: var(--font-schibsted);
-  --font-sans: var(--font-onest);
-  --font-mono: var(--font-spline);
+  --font-display: var(--face-display);
+  --font-sans: var(--face-text);
+  --font-mono: var(--face-mono);
 }
 
 @theme {
-  --color-ink: #1c1a18;
-  --color-body: #4a4640;
-  --color-cream: #f4f1ea;
-  --color-cream-2: #eae5d9;
-  /* Fondo del pannello di lavoro del portale, un passo più chiaro del crema */
-  --color-snow: #fbfaf7;
-  --color-sand: #e3d6bd;
-  --color-violet: #4f3b9a;
-  --color-violet-dark: #3a2b75;
-  --color-night: #221a42;
-  --color-lavender: #e3ddf5;
-  /* I quattro codici del metodo sono la palette del brand */
-  --color-ob: #efe2b0;
-  --color-ps: #e3ddf5;
-  --color-ac: #d9e2c6;
-  --color-ip: #f8dccd;
+  /* Palette da servizio di salute mentale (2026-11-23): viola come colore principale (il colore più associato
+     alla psicologia), neutri leggermente lilla, tinte morbide ma vive e un ambra caldo come secondo colore. */
+  --color-ink: #1c1530;
+  --color-body: #514a63;
+  --color-cream: #f7f5fb;
+  --color-cream-2: #f0ecf7;
+  /* Fondo del pannello di lavoro del portale, un passo più chiaro del grigio */
+  --color-snow: #fbfaff;
+  --color-sand: #f5ead8;
+  /* Viola: il colore principale (bottoni, pannelli scuri, testo d'accento) */
+  --color-violet: #5b3da3;
+  --color-violet-dark: #482f86;
+  --color-night: #1f1640;
+  --color-lavender: #ece5fb;
+  /* Filtro attivo nell'area clienti */
+  --color-lilac: #e1d6f8;
+  --color-lilac-dark: #cdbdf2;
+  /* I quattro codici del metodo, in tinte morbide: miele, lavanda, pesca, cielo */
+  --color-ob: #fbefd5;
+  --color-ps: #e9e2fa;
+  --color-ac: #fbe2d5;
+  --color-ip: #e0ebfa;
+  /* Secondo colore: ambra caldo, solo per l'invito a contattarci, i bottoni sui pannelli scuri e il punto del logo */
+  --color-orange: #f2a541;
+  --color-orange-dark: #e3922b;
+  /* Tratto un tono più scuro di ciascun codice */
+  --color-ob-ink: #e3c27e;
+  --color-ps-ink: #b3a2e3;
+  --color-ac-ink: #eaa585;
+  --color-ip-ink: #8fb2e3;
 
   /* Nomi della prima versione, usati ancora dal portale: puntano alla palette nuova */
   --color-paper: #ffffff;
-  --color-paper-2: #eae5d9;
-  --color-line: #e2dccf;
-  --color-body-dark: #cfc9de;
-  --color-rule-dark: #4a3f78;
-  --color-primary: #4f3b9a;
-  --color-primary-dark: #3a2b75;
-  --color-primary-soft: #e3ddf5;
-  --color-accent: #4f3b9a;
-  --color-accent-dark: #3a2b75;
+  --color-paper-2: #f0ecf7;
+  --color-line: #e7e2f0;
+  --color-body-dark: #cdc5e2;
+  --color-rule-dark: #3c2f6a;
+  --color-primary: #5b3da3;
+  --color-primary-dark: #482f86;
+  --color-primary-soft: #ece5fb;
+  --color-accent: #5b3da3;
+  --color-accent-dark: #482f86;
+
+  /* Raggi con nome: le schede e le pillole. Il sito li azzera */
+  --radius-card: 24px;
+  --radius-pill: 9999px;
+}
+
+:root {
+  --face-display: var(--font-onest);
+  --face-text: var(--font-onest);
+  --face-mono: var(--font-spline);
+}
+
+/* Sito pubblico (2026-11-26): elegante e squadrato. Prugna profonda al posto del viola acceso,
+   avorio caldo, filetti sottili invece delle ombre, ottone per l'invito a contattarci, tinte dei codici
+   più polverose. Nessun angolo arrotondato. Fuori da @layer per vincere sui valori di @theme. */
+html.site {
+  --face-display: var(--font-newsreader);
+  --face-text: var(--font-instrument);
+  /* Niente monospazio sul sito: dava un'aria da software. Codici e numeri usano il carattere del testo */
+  --face-mono: var(--font-instrument);
+
+  --color-ink: #1b1622;
+  --color-body: #5a5361;
+  --color-cream: #f4f1eb;
+  --color-cream-2: #ebe6dd;
+  --color-sand: #efe6d6;
+  --color-line: #ddd5c9;
+  --color-violet: #4b2e6f;
+  --color-violet-dark: #3a2258;
+  --color-night: #1e1629;
+  --color-lavender: #ece6f0;
+  --color-ob: #efe3c8;
+  --color-ps: #e5dcec;
+  --color-ac: #f0dcd2;
+  --color-ip: #dce4ea;
+  /* "orange" sul sito è ottone */
+  --color-orange: #b8925a;
+  --color-orange-dark: #a07c47;
+  --color-ob-ink: #c7a560;
+  --color-ps-ink: #9a83b3;
+  --color-ac-ink: #c58b75;
+  --color-ip-ink: #8aa1b5;
+  --color-rule-dark: #3a2f47;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  --radius-card: 0;
+  --radius-pill: 0;
+}
+
+html.site .display {
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+}
+
+html.site .marker {
+  border-radius: 0;
+}
+
+/* Il marchio sul sito: stesso disegno, angoli vivi */
+html.site .brand-mark-ground,
+html.site .brand-mark-dot {
+  rx: 0;
+}
+
+html.site .logotype {
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 @utility display {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
 }
 
 @utility logotype {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -87,7 +176,7 @@ html {
 body {
   background: var(--color-cream);
   color: var(--color-ink);
-  font-family: var(--font-onest), system-ui, sans-serif;
+  font-family: var(--face-text), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -136,7 +225,113 @@ select:focus-visible {
   }
 }
 
+/* Foto (sito): la tenda che si apre dall'alto, la deriva lenta durante lo scorrimento, il respiro dell'apertura,
+   la cornice d'ottone che scivola al suo posto, la didascalia che entra da sinistra */
+@keyframes photo-curtain {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes photo-settle {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes photo-drift {
+  from {
+    transform: scale(1.12) translateY(-3.5%);
+  }
+  to {
+    transform: scale(1.12) translateY(3.5%);
+  }
+}
+
+@keyframes photo-breathe {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+
+@keyframes frame-in {
+  from {
+    opacity: 0;
+    translate: -14px -14px;
+  }
+}
+
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .photo-reveal {
+    animation: photo-curtain 1.3s cubic-bezier(0.77, 0, 0.18, 1) both;
+  }
+  .photo-drift {
+    animation: photo-settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .photo-breathe {
+    animation: photo-breathe 18s ease-in-out 0.4s infinite alternate both;
+  }
+  .photo-frame {
+    animation: frame-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+  }
+  .photo-caption {
+    animation: caption-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both;
+  }
+  .rule-draw {
+    transform-origin: left;
+    animation: rule-draw 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+  }
+  /* Dove il browser lo permette, tutto parte quando l'elemento entra nello schermo e la foto segue lo scorrimento */
+  @supports (animation-timeline: view()) {
+    .photo-reveal,
+    .photo-frame,
+    .photo-caption,
+    .rule-draw {
+      animation-timeline: view();
+      animation-delay: 0s;
+      animation-duration: auto;
+    }
+    .photo-reveal {
+      animation-range: entry 5% entry 85%;
+    }
+    .photo-frame {
+      animation-range: entry 30% cover 40%;
+    }
+    .photo-caption {
+      animation-range: entry 70% cover 45%;
+    }
+    .rule-draw {
+      animation-range: entry 20% entry 90%;
+    }
+    .photo-drift {
+      animation: photo-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+
   .anim-rise {
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: var(--d, 0ms);
@@ -151,5 +346,18 @@ select:focus-visible {
       animation-timeline: view();
       animation-range: entry 0% entry 55%;
     }
+  }
+}
+
+/* Link di testo del sito: il filetto si disegna da sinistra al passaggio */
+@utility link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  &:hover,
+  .group:hover & {
+    background-size: 100% 1px;
   }
 }

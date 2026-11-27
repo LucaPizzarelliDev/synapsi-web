@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AdminShell } from "@/components/admin/Shell";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -8,7 +7,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// La console dello staff Synapsi ha un suo root layout: separata dal sito e dal portale clienti
+// La console dello staff Synapsi ha un suo root layout: separata dal sito e dal portale clienti.
+// Il login sta qui sotto, le pagine riservate nel gruppo (console) con la barra laterale
 export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
   return (
     <html lang="it" className={`${fontVariables} h-full`}>
@@ -19,7 +19,7 @@ export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
         >
           Vai al contenuto
         </a>
-        <AdminShell>{children}</AdminShell>
+        {children}
       </body>
     </html>
   );

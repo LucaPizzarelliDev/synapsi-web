@@ -20,7 +20,7 @@ export function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="inline-flex min-h-10 items-center gap-2 rounded-2xl bg-violet px-4 text-[14px] font-medium text-white transition-colors hover:bg-violet-dark"
+      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-violet px-4 text-[14px] font-medium text-white transition-colors hover:bg-violet-dark"
     >
       <Icon d={icons.download} className="h-4 w-4" />
       Scarica PDF

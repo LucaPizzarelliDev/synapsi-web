@@ -6,8 +6,8 @@ import type { ContattiContent } from "@/content/contatti";
 import { contact } from "@/lib/site";
 
 const field =
-  "w-full rounded-xl bg-white px-4 py-3.5 text-base ring-1 ring-ink/15 transition-shadow placeholder:text-body/70 hover:ring-ink/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
-const label = "text-[14px] font-medium text-ink/70";
+  "w-full rounded-pill bg-cream px-5 py-3.5 text-base ring-1 ring-transparent transition-shadow placeholder:text-body/70 hover:ring-ink/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet";
+const label = "px-1 text-[14px] font-medium";
 
 // Finché non c'è un servizio di invio, il modulo prepara una email nel client di posta dell'utente.
 export function ContactForm({ t }: { t: ContattiContent["form"] }) {
@@ -30,12 +30,12 @@ export function ContactForm({ t }: { t: ContattiContent["form"] }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-[20px] bg-cream-2 p-2 sm:p-3">
+    <form onSubmit={onSubmit} className="rounded-card bg-white p-2 ring-1 ring-inset ring-line sm:p-3">
       <div className="flex justify-between gap-3 px-4 pb-3 pt-3 text-[14px] font-medium text-body sm:px-5">
         <span>{t.header}</span>
-        <span className="rounded-full bg-white px-2.5 py-0.5 normal-case tracking-normal text-ink">{t.duration}</span>
+        <span className="rounded-pill bg-ac px-3 py-1 text-ink">{t.duration}</span>
       </div>
-      <div className="rounded-[22px] bg-white/60 p-5 sm:p-7">
+      <div className="p-3 sm:p-5">
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <label htmlFor="name" className={label}>
@@ -62,8 +62,8 @@ export function ContactForm({ t }: { t: ContattiContent["form"] }) {
               {areas.map((a) => (
                 <label
                   key={a}
-                  className={`flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-[15px] transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-violet ${
-                    area === a ? "bg-violet text-white" : "bg-white ring-1 ring-ink/15 hover:bg-lavender"
+                  className={`flex min-h-11 cursor-pointer items-center rounded-pill px-4 text-[15px] transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-violet ${
+                    area === a ? "bg-violet text-white" : "bg-cream hover:bg-ac"
                   }`}
                 >
                   <input type="radio" name="area" value={a} checked={area === a} onChange={() => setArea(a)} className="sr-only" />
@@ -77,7 +77,7 @@ export function ContactForm({ t }: { t: ContattiContent["form"] }) {
             <label htmlFor="message" className={label}>
               {t.message}
             </label>
-            <textarea id="message" name="message" rows={6} required placeholder={t.messagePlaceholder} className={`${field} rounded-2xl`} />
+            <textarea id="message" name="message" rows={6} required placeholder={t.messagePlaceholder} className={`${field} !rounded-card`} />
           </div>
         </div>
       </div>
@@ -85,7 +85,7 @@ export function ContactForm({ t }: { t: ContattiContent["form"] }) {
         <p className="max-w-sm text-sm text-body">{t.help}</p>
         <button
           type="submit"
-          className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg bg-violet px-6 font-medium text-white transition-colors hover:bg-violet-dark"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-pill bg-violet px-6 font-medium text-white transition-colors hover:bg-violet-dark"
         >
           {t.submit}
           <Arrow className="h-4 w-4" />

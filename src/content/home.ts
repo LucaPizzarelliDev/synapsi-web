@@ -6,9 +6,18 @@ const it = {
       "Psicologi del lavoro e intelligenza artificiale. Valutiamo persone, manager e organizzazioni con colloqui e consegniamo report chiari e firmati, per decidere chi scegliere, chi far crescere e dove intervenire.",
   },
   hero: {
-    kicker: "Psicologi del lavoro + intelligenza artificiale · Brescia",
-    title: { before: "Vi aiutiamo a capire ", mark: "come lavorano davvero", code: "AC" as Code, after: " le vostre persone." },
-    lead: "Valutiamo persone, manager e organizzazioni con colloqui condotti da psicologi. Vi consegniamo un report chiaro e firmato, per decidere chi scegliere, chi far crescere e dove intervenire.",
+    kicker: "Psicologi del lavoro per le aziende · Brescia",
+    title: { before: "Valutiamo le persone della vostra azienda ", mark: "con colloqui di psicologi", code: "AC" as Code, after: "." },
+    lead: "Uno psicologo ascolta le persone su episodi reali di lavoro e vi consegna un report firmato, con la prova di ogni conclusione. Per decidere chi scegliere, chi far crescere e dove intervenire.",
+    uses: "Per cosa ci chiamano",
+    steps: {
+      title: "Come funziona",
+      items: [
+        ["Colloquio", "45–60 minuti con ogni persona, su fatti di lavoro"],
+        ["Lettura", "l'AI trascrive, lo psicologo analizza"],
+        ["Report firmato", "conclusioni e prove, poi ne parliamo a voce"],
+      ],
+    },
     primary: "Parliamo del vostro caso",
     secondary: "Cosa possiamo fare per voi",
   },
@@ -17,7 +26,7 @@ const it = {
     before: "Un questionario vi dà un numero. ",
     mark: "Un colloquio vi dice perché.",
     code: "PS" as Code,
-    note: "In questo sito, come nei nostri report, le affermazioni che contano portano il loro codice di evidenza.",
+    note: "In questo sito, come nei nostri report, le affermazioni che contano sono sottolineate nel colore del loro codice di evidenza.",
   },
   facts: [
     ["45–60", "minuti di colloquio per persona, su episodi reali di lavoro"],
@@ -77,9 +86,18 @@ const en: HomeContent = {
       "Work psychologists and artificial intelligence. We assess people, managers and organisations through interviews and deliver clear, signed reports, so you can decide who to choose, who to develop and where to act.",
   },
   hero: {
-    kicker: "Work psychologists + artificial intelligence · Brescia",
-    title: { before: "We help you understand ", mark: "how your people really work.", code: "AC", after: "" },
-    lead: "We assess people, managers and organisations through interviews led by psychologists. You receive a clear, signed report to decide who to choose, who to develop and where to act.",
+    kicker: "Work psychologists for companies · Brescia",
+    title: { before: "We assess the people in your company ", mark: "through interviews with psychologists", code: "AC", after: "." },
+    lead: "A psychologist listens to people about real work episodes and gives you a signed report, with the proof behind every conclusion. So you can decide who to choose, who to develop and where to act.",
+    uses: "What companies call us for",
+    steps: {
+      title: "How it works",
+      items: [
+        ["Interview", "45–60 minutes with each person, about work facts"],
+        ["Reading", "AI transcribes, the psychologist analyses"],
+        ["Signed report", "conclusions and proof, then we talk it through"],
+      ],
+    },
     primary: "Tell us about your case",
     secondary: "What we can do for you",
   },
@@ -88,7 +106,7 @@ const en: HomeContent = {
     before: "A questionnaire gives you a number. ",
     mark: "An interview tells you why.",
     code: "PS",
-    note: "On this site, as in our reports, the statements that matter carry their evidence code.",
+    note: "On this site, as in our reports, the statements that matter are underlined in the colour of their evidence code.",
   },
   facts: [
     ["45–60", "minutes of interview per person, about real work episodes"],

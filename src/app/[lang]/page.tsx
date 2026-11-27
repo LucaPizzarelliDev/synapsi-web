@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EvidenceFlow } from "@/components/graphics";
-import { ProductGlyph } from "@/components/ProductGlyph";
-import { ProductPreview } from "@/components/ProductPreview";
-import { Arrow, Button, Check, Container, CtaBand, DotGrid, Evidence, Heading, Section } from "@/components/ui";
-import { graphics } from "@/content/graphics";
+import { Arrow, Button, Check, Container, CtaBand, Evidence, Heading, Photo } from "@/components/ui";
+import type { PhotoKey } from "@/content/photos";
 import { home } from "@/content/home";
 import { shared } from "@/content/shared";
 import { localize, type Locale } from "@/lib/i18n";
@@ -16,12 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(lang, "/", home[lang].meta);
 }
 
-// Un colore per servizio, quelli dei quattro codici
-const serviceBg = ["bg-ob", "bg-ps", "bg-ac", "bg-ip"];
-const factBar = ["bg-violet", "bg-ob", "bg-ac", "bg-ip"];
-const reasonBg = ["bg-ob", "bg-ac", "bg-ip", "bg-ps"];
-const codedBg = ["bg-ob", "bg-ps", "bg-ip"];
-const docShadow = "shadow-[0_0_0_1px_rgba(28,26,24,0.06),0_30px_60px_-30px_rgba(0,0,0,0.55)]";
+// Una foto per servizio: una situazione di lavoro, non i nostri clienti
+const servicePhoto: Record<string, PhotoKey> = { Viseria: "role", Prismia: "manager", Chimeria: "organization", Iridium: "network", Sport: "sport" };
 const initials = (name: string) =>
   name
     .split(" ")
@@ -31,90 +24,186 @@ const initials = (name: string) =>
 export default async function Home() {
   const lang = await getLang();
   const t = home[lang];
-  const g = graphics[lang];
   const { services, team, serviceLabels, footer, codes } = shared[lang];
   const codeName = (code: Code) => codes.find((c) => c.code === code)!.name;
   return (
     <>
-      {/* Hero: la promessa a sinistra, a destra il percorso dalla voce alla firma */}
-      <section className="relative isolate overflow-hidden bg-night text-white">
-        <DotGrid className="text-white/[0.06]" />
-        <Container className="grid gap-16 pb-16 pt-16 sm:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12 lg:pb-24">
-          <div>
-            <div className="anim-rise">
-              <Section dark>{t.hero.kicker}</Section>
-            </div>
-            <h1 className="anim-rise [--d:80ms] display mt-6 max-w-[18ch] text-balance text-[clamp(42px,5.4vw,76px)]">
+      {/* Hero: in una schermata chi siamo, cosa facciamo, per quali decisioni e come funziona */}
+      <section className="border-b border-line bg-white">
+        <div className="grid lg:min-h-[min(calc(100svh-76px),820px)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:pl-[calc(max(0px,(100%-1240px)/2)+72px)]">
+          <div className="flex flex-col justify-center px-4 py-12 sm:px-8 sm:py-16 lg:py-10 lg:pl-0 lg:pr-14">
+            <p className="anim-rise flex items-center gap-3 text-[13px] font-medium tracking-[0.01em] text-violet">
+              <span className="rule-draw h-px w-8 bg-current" />
+              {t.hero.kicker}
+            </p>
+            <h1 className="anim-rise [--d:60ms] display mt-6 max-w-[18ch] text-balance text-[clamp(40px,4.3vw,64px)]">
               {t.hero.title.before}
-              <Evidence code={t.hero.title.code} name={codeName(t.hero.title.code)} dark>
+              <Evidence code={t.hero.title.code} name={codeName(t.hero.title.code)}>
                 {t.hero.title.mark}
               </Evidence>
               {t.hero.title.after}
             </h1>
-            <p className="anim-rise [--d:160ms] mt-7 max-w-[52ch] text-[clamp(17px,1.4vw,19px)] leading-relaxed text-white/75">{t.hero.lead}</p>
-            <div className="anim-rise [--d:240ms] mt-10 flex flex-wrap gap-3">
-              <Button href={localize(lang, "/contact")} variant="paper">
-                {t.hero.primary}
-                <Arrow className="h-4 w-4" />
-              </Button>
-              <Button href="#services" variant="ghost">
+            <p className="anim-rise [--d:120ms] mt-6 max-w-[50ch] text-[17px] leading-relaxed text-body">{t.hero.lead}</p>
+            <div className="anim-rise [--d:200ms] mt-8 flex flex-wrap gap-3">
+              <Button href={localize(lang, "/contact")}>{t.hero.primary}</Button>
+              <Button href="#services" variant="outline">
                 {t.hero.secondary}
               </Button>
             </div>
+            <nav aria-label={t.hero.uses} className="anim-rise [--d:260ms] mt-9">
+              <p className="text-[13px] text-body">{t.hero.uses}</p>
+              <ul className="mt-3 grid border-t border-ink sm:grid-cols-2">
+                {services.slice(0, 4).map((s) => (
+                  <li key={s.href} className="border-b border-line sm:odd:pr-6 sm:even:border-l sm:even:pl-6">
+                    <Link href={localize(lang, s.href)} className="group flex items-baseline justify-between gap-4 py-3.5">
+                      <span className="text-[15px] font-medium">{s.label}</span>
+                      <span className="display shrink-0 text-[15px] italic text-violet">
+                        <span className="link-line">{s.product}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
-          <div className="anim-rise [--d:320ms]">
-            <HeroDocuments lang={lang} />
+          <div className="anim-rise [--d:300ms]">
+            <HeroPanel lang={lang} steps={t.hero.steps} />
           </div>
-        </Container>
-        <Container>
-          <ul className="grid gap-x-8 gap-y-3 border-t border-white/15 py-6 text-[14px] text-white/75 sm:grid-cols-3">
-            {footer.guaranteeItems.map((item) => (
-              <li key={item} className="flex items-center gap-2.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ac text-ink">
-                  <Check className="h-3.5 w-3.5" />
-                </span>
-                {item}
+        </div>
+      </section>
+
+      {/* Il principio, detto in grande, con chi fa i colloqui sopra */}
+      <section className="bg-cream pb-20 pt-20 sm:pb-28 sm:pt-28">
+        <Container className="grid gap-10 lg:grid-cols-[auto_1fr] lg:gap-20">
+          <ul className="reveal flex gap-1.5 lg:flex-col" aria-label={t.about.title}>
+            {team.map((p) => (
+              <li key={p.name} title={p.name} className={`display flex h-12 w-12 items-center justify-center text-[18px] ${codeBg[p.code]}`}>
+                {initials(p.name)}
               </li>
             ))}
           </ul>
+          <div>
+            <p className="reveal display max-w-[22ch] text-[clamp(32px,4vw,54px)] leading-[1.12]">
+              «{t.manifesto.before}
+              <em className="text-violet">{t.manifesto.mark}</em>»
+            </p>
+            <p className="reveal mt-6 max-w-[52ch] text-[15px] text-body">{t.manifesto.note}</p>
+          </div>
         </Container>
-      </section>
 
-      {/* Il metodo in cifre: solo numeri che il cliente ritrova nel lavoro */}
-      <section className="bg-white">
-        <Container>
-          <dl className="grid divide-line sm:grid-cols-2 sm:divide-x lg:grid-cols-4">
-            {t.facts.map(([n, text], i) => (
-              <div key={n} className="reveal border-b border-line py-10 sm:px-8 sm:first:pl-0 lg:border-b-0 lg:last:pr-0">
-                <span className={`block h-1.5 w-10 rounded-full ${factBar[i]}`} aria-hidden="true" />
-                <dt className="display mt-5 text-[clamp(44px,4.4vw,60px)] leading-none">{n}</dt>
-                <dd className="mt-3 max-w-[28ch] text-[15px] leading-snug text-body">{text}</dd>
+        {/* Il metodo in cifre: quattro colonne separate da filetti */}
+        <Container className="mt-20">
+          <dl className="grid border-t border-ink sm:grid-cols-2 lg:grid-cols-4">
+            {t.facts.map(([n, text]) => (
+              <div key={n} className="reveal flex flex-col gap-6 border-b border-line py-8 sm:pr-8 lg:border-b-0 lg:border-r lg:px-8 lg:first:pl-0 lg:last:border-r-0">
+                <dt className="display text-[clamp(44px,4vw,60px)] leading-none text-violet">{n}</dt>
+                <dd className="max-w-[24ch] text-[15px] leading-snug">{text}</dd>
               </div>
             ))}
           </dl>
         </Container>
       </section>
 
-      {/* Il principio: la frase più nostra, annotata come in un trascritto, con la legenda dei codici */}
-      <section className="pt-24 sm:pt-32">
+      {/* Cosa ricevete: una foto di lavoro sui documenti, il testo accanto */}
+      <section className="bg-white py-24 sm:py-32">
         <Container>
+          <Heading className="max-w-[640px]">
+            {t.report.title}
+          </Heading>
+        </Container>
+        <Container className="mt-14 grid items-center gap-14 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
+          <Photo lang={lang} name="report" sizes="(min-width: 1024px) 680px, 100vw" frame marks n="02" className="relative aspect-[4/3]" />
           <div className="reveal">
-            <Section>{t.manifesto.label}</Section>
+            <p className="border-t border-ink pt-6 text-[17px] leading-relaxed">{t.report.text}</p>
+            <p className="mt-5 text-[17px] leading-relaxed">{t.report.portal}</p>
+            <Button href={localize(lang, "/method")} className="mt-9">
+              {t.trust.example}
+            </Button>
           </div>
-          <p className="reveal display mt-8 max-w-[22ch] text-[clamp(40px,6.4vw,92px)] leading-[1.02]">
-            <span className="text-ink/35">{t.manifesto.before}</span>
-            <Evidence code={t.manifesto.code} name={codeName(t.manifesto.code)}>
-              {t.manifesto.mark}
+        </Container>
+      </section>
+
+      {/* Servizi: schede bianche con la foto in testa, e il pannello prugna per scrivere */}
+      <section id="services" className="scroll-mt-24 bg-cream py-24 sm:py-32">
+        <Container>
+          <Heading className="max-w-[640px]">
+            {t.services.title}
+          </Heading>
+        </Container>
+        <Container className="mt-14">
+          <div className="grid gap-px bg-line p-px sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((s) => (
+              <ServiceCard key={s.href} lang={lang} s={s} more={t.services.more} get={serviceLabels.get} />
+            ))}
+            <div className="reveal flex flex-col bg-night p-8 text-white">
+              <p className="display text-[clamp(28px,2.6vw,36px)]">{t.cta.title}</p>
+              <p className="mb-10 mt-5 text-[15px] leading-relaxed text-white/75">{t.services.intro}</p>
+              <Button href={localize(lang, "/contact")} variant="ob" className="mt-auto self-start">
+                {t.cta.button}
+              </Button>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Come funziona: i passaggi numerati accanto alla foto di un colloquio */}
+      <section id="how" className="scroll-mt-24 border-t border-line bg-white py-24 sm:py-32">
+        <Container>
+          <Heading className="max-w-[640px]">{t.how.title}</Heading>
+        </Container>
+        <Container className="mt-16 grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <ol className="border-t border-ink">
+            {t.how.steps.map((s) => (
+              <li key={s.n} className="reveal grid grid-cols-[3.5rem_1fr] border-b border-line py-7">
+                <span className="display text-[22px] italic text-violet" aria-label={`${t.how.label} ${s.n}`}>
+                  {s.n}
+                </span>
+                <div>
+                  <h3 className="display text-[26px]">{s.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-body">{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Photo lang={lang} name="listening" sizes="(min-width: 1024px) 620px, 100vw" position="object-[50%_15%]" frame n="03" className="relative aspect-[4/5] lg:sticky lg:top-28" />
+        </Container>
+      </section>
+
+      {/* Perché fidarvi: le quattro ragioni come domande che si aprono, la prima già aperta */}
+      <section id="why" className="scroll-mt-24 bg-cream py-24 sm:py-32">
+        <Container className="flex items-end justify-between gap-8">
+          <Heading className="max-w-[680px]">
+            {t.trust.title.before}
+            <Evidence code={t.trust.title.code} name={codeName(t.trust.title.code)}>
+              {t.trust.title.mark}
             </Evidence>
-          </p>
-          <div className="reveal mt-12 grid gap-8 border-t border-ink/15 pt-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
-            <p className="max-w-[40ch] text-[17px] leading-relaxed text-body">{t.manifesto.note}</p>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {codes.map((c) => (
-                <li key={c.code} className={`rounded-2xl p-4 ${codeBg[c.code]}`}>
-                  <span className="font-mono text-[13px] font-medium">{c.code}</span>
-                  <span className="display mt-6 block text-[19px]">{c.name}</span>
-                  <span className="mt-1 block text-[13px] leading-snug text-ink/70">{c.text}</span>
+          </Heading>
+        </Container>
+        <Container className="mt-14">
+          <div className="border-t border-ink">
+            {t.trust.reasons.map(([title, text], i) => (
+              <details key={title} name="home-faq" open={i === 0} className="reveal group border-b border-line py-6">
+                <summary className="display flex cursor-pointer list-none items-center justify-between gap-6 text-[24px] [&::-webkit-details-marker]:hidden">
+                  {title}
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-violet" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" className="group-open:hidden" />
+                  </svg>
+                </summary>
+                <p className="mt-3 max-w-[72ch] text-[15px] leading-relaxed text-body">{text}</p>
+              </details>
+            ))}
+          </div>
+          <div className="reveal mt-10 flex flex-wrap items-center gap-4">
+            <Button href={localize(lang, "/method")} variant="outline">
+              {t.trust.link}
+              <Arrow className="h-4 w-4" />
+            </Button>
+            <ul aria-label={footer.guarantees} className="flex flex-wrap gap-2 text-[13px]">
+              {footer.guaranteeItems.map((item) => (
+                <li key={item} className="inline-flex items-center gap-1.5 px-3 py-1.5 ring-1 ring-inset ring-line">
+                  <Check />
+                  {item}
                 </li>
               ))}
             </ul>
@@ -122,209 +211,95 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* Servizi: una scheda per domanda, con il segno del prodotto */}
-      <section id="services" className="scroll-mt-24 pt-20 sm:pt-28">
-        <Container className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <Heading label={t.services.label}>{t.services.title}</Heading>
-          <p className="reveal max-w-[44ch] text-[16px] leading-relaxed text-body">{t.services.intro}</p>
+      {/* Chi siamo: la presentazione e le persone; a destra le loro sigle in tessere */}
+      <section id="team" className="scroll-mt-24 bg-white py-24 sm:py-32">
+        <Container>
+          <Heading className="max-w-[640px]">{t.about.title}</Heading>
         </Container>
-        <Container className="mt-12">
-          <ul className="grid gap-5 md:grid-cols-2">
-            {services.slice(0, 4).map((s, i) => (
-              <li key={s.href} className="reveal">
-                <Link
-                  href={localize(lang, s.href)}
-                  className="group flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(28,26,24,0.05)] transition-shadow duration-300 hover:shadow-[0_0_0_1px_rgba(28,26,24,0.05),0_30px_60px_-30px_rgba(34,26,66,0.35)]"
-                >
-                  <div className={`relative flex h-[200px] items-end justify-between overflow-hidden p-7 ${serviceBg[i]}`}>
-                    <span className="rounded-md bg-white/70 px-2.5 py-1 font-mono text-[12px] font-medium uppercase tracking-[0.08em]">{s.product}</span>
-                    <ProductGlyph
-                      product={s.product}
-                      className="absolute -right-4 -top-4 h-[220px] w-[220px] text-violet-dark/70 transition-transform duration-500 group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-7">
-                    <h3 className="display text-[clamp(24px,2.4vw,30px)]">{s.label}</h3>
-                    <p className="mt-3 text-[16px] leading-relaxed text-body">{s.need}</p>
-                    <p className="mt-5 flex gap-3 border-t border-line pt-5 text-[15px] leading-relaxed">
-                      <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${serviceBg[i]}`}>
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                      <span>
-                        <span className="font-semibold">{serviceLabels.get}:</span> {s.get}
-                      </span>
-                    </p>
-                    <span className="mt-auto inline-flex items-center gap-2 pt-7 text-[15px] font-semibold text-violet">
-                      {t.services.more} {s.product}
-                      <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      {/* Come funziona: i tre passaggi accanto all'esempio dal colloquio al report */}
-      <section id="how" className="mt-20 scroll-mt-24 bg-cream-2 py-20 sm:mt-28 sm:py-28">
-        <Container className="grid items-start gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+        <Container className="mt-14 grid items-center gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <div>
-            <Heading label={t.how.label}>{t.how.title}</Heading>
-            <ol className="mt-12">
-              {t.how.steps.map((s, i) => (
-                <li key={s.n} className="reveal relative grid grid-cols-[48px_1fr] gap-5 pb-10 last:pb-0">
-                  {i < t.how.steps.length - 1 && <span className="absolute bottom-0 left-[23px] top-12 w-0.5 bg-violet/20" aria-hidden="true" />}
-                  <span className="display flex h-12 w-12 items-center justify-center rounded-full bg-violet text-[20px] text-white">{s.n}</span>
-                  <div className="pt-2">
-                    <h3 className="display text-[22px]">{s.title}</h3>
-                    <p className="mt-2 max-w-[44ch] text-[16px] leading-relaxed text-body">{s.text}</p>
-                  </div>
+            <div className="reveal border-t border-ink pt-6">
+              <p className="text-[18px] font-medium">{t.about.label}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-body">{t.about.text}</p>
+            </div>
+            <ul className="mt-8 border-t border-line">
+              {team.map((p) => (
+                <li key={p.name} className="reveal flex items-center gap-4 border-b border-line py-4">
+                  <span className={`h-2.5 w-2.5 shrink-0 ${codeBg[p.code]}`} aria-hidden="true" />
+                  <span className="text-[17px] font-medium">{p.name}</span>
+                  <span className="ml-auto hidden text-right text-[14px] text-body sm:block">{p.role}</span>
                 </li>
               ))}
-            </ol>
-          </div>
-          <div className="reveal lg:sticky lg:top-28">
-            <EvidenceFlow lang={lang} />
-          </div>
-        </Container>
-      </section>
-
-      {/* Cosa ricevete: il report e il posto dove arriva */}
-      <section className="pt-20 sm:pt-28">
-        <Container className="grid items-center gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div>
-            <Heading label={t.report.label}>{t.report.title}</Heading>
-            <p className="reveal mt-6 max-w-[46ch] text-[17px] leading-relaxed text-body">{t.report.text}</p>
-            <p className="reveal mt-4 max-w-[46ch] text-[17px] leading-relaxed text-body">{t.report.portal}</p>
-            <Button href={localize(lang, "/method")} variant="outline" className="mt-9">
-              {t.trust.example}
-            </Button>
-          </div>
-          <div className="reveal relative">
-            <div aria-hidden="true" className="absolute -bottom-6 -right-4 left-10 top-10 rounded-[20px] bg-lavender sm:-right-6" />
-            <div className="relative">
-              <ProductPreview lang={lang} />
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* Perché fidarvi: un estratto di colloquio e le quattro ragioni */}
-      <section id="why" className="scroll-mt-24 pt-24 sm:pt-32">
-        <Container>
-          <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-            <Heading label={t.trust.label} className="max-w-[680px]">
-              {t.trust.title.before}
-              <Evidence code={t.trust.title.code} name={codeName(t.trust.title.code)}>
-                {t.trust.title.mark}
-              </Evidence>
-            </Heading>
-            <Button href={localize(lang, "/method")} variant="outline">
-              {t.trust.link}
-            </Button>
-          </div>
-          <div className="mt-12 grid gap-4 lg:grid-cols-[1.15fr_1fr_1fr] lg:grid-rows-2">
-            <figure className="reveal relative isolate m-0 flex flex-col justify-between overflow-hidden rounded-[20px] bg-night p-8 text-white sm:p-10 lg:row-span-2">
-              <DotGrid className="text-white/[0.06]" />
-              <figcaption className="font-mono text-[12px] uppercase tracking-[0.08em] text-white/60">
-                {g.heroFlow.interview} · {g.heroFlow.minutes}
-              </figcaption>
-              <blockquote className="display mt-10 text-[clamp(22px,2.4vw,30px)] leading-snug">
-                {g.heroFlow.quote.lead}
-                <span className="rounded bg-ob px-1 text-ink [box-decoration-break:clone]">{g.heroFlow.quote.ob}</span>{" "}
-                <span className="rounded bg-ps px-1 text-ink [box-decoration-break:clone]">{g.heroFlow.quote.ps}</span>
-                {g.heroFlow.quote.end}
-              </blockquote>
-              <p className="mt-10 text-[14px] text-white/60">{g.check.sample}</p>
-            </figure>
-            {t.trust.reasons.map(([title, text], i) => (
-              <div key={title} className={`reveal flex flex-col rounded-[20px] p-7 ${reasonBg[i]}`}>
-                <span className="font-mono text-[12px] font-medium text-ink/60">0{i + 1}</span>
-                <h3 className="display mt-auto pt-8 text-[22px]">{title}</h3>
-                <p className="mt-2.5 text-[15px] leading-relaxed text-ink/75">{text}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* Chi siamo */}
-      <section id="team" className="scroll-mt-24 pt-24 sm:pt-32">
-        <Container className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div>
-            <Heading label={t.about.label}>{t.about.title}</Heading>
-            <p className="reveal mt-6 max-w-[48ch] text-[17px] leading-relaxed text-body">{t.about.text}</p>
-            <Button href={localize(lang, "/about")} variant="outline" className="mt-9">
+            </ul>
+            <Button href={localize(lang, "/about")} variant="outline" className="mt-8">
               {t.about.link}
             </Button>
           </div>
-          <ul className="reveal grid gap-4 sm:grid-cols-2">
-            {team.map((p) => (
-              <li key={p.name} className="flex flex-col rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(28,26,24,0.05)]">
-                <span className={`display flex h-16 w-16 items-center justify-center rounded-2xl text-[22px] ${codeBg[p.code]}`} aria-hidden="true">
-                  {initials(p.name)}
-                </span>
-                <span className="mt-8 text-[18px] font-semibold">{p.name}</span>
-                <span className="mt-1 text-[14px] leading-snug text-body">{p.role}</span>
-              </li>
-            ))}
-          </ul>
+          <TeamRing team={team} />
         </Container>
       </section>
 
-      <CtaBand lang={lang} label={t.cta.label} title={t.cta.title} button={t.cta.button} />
+      <CtaBand lang={lang} title={t.cta.title} button={t.cta.button} />
     </>
   );
 }
 
-/** Due documenti sovrapposti: l'estratto del colloquio dietro, il report firmato davanti */
-function HeroDocuments({ lang }: { lang: Locale }) {
-  const g = graphics[lang].heroFlow;
-  const c = graphics[lang].check;
+type Service = (typeof shared)["it"]["services"][number];
+
+function ServiceCard({ lang, s, more, get }: { lang: Locale; s: Service; more: string; get: string }) {
   return (
-    <figure className="relative m-0 mx-auto w-full max-w-[520px] pb-4" aria-label={g.label}>
-      {/* Foglio viola di fondo, per dare spessore alla composizione */}
-      <div aria-hidden="true" className="absolute bottom-0 left-[14%] right-0 top-[18%] rounded-[20px] bg-violet" />
+    <Link href={localize(lang, s.href)} className="reveal group flex flex-col bg-white p-6 transition-colors hover:bg-cream sm:p-8">
+      <Photo lang={lang} name={servicePhoto[s.product]} sizes="(min-width: 1024px) 380px, 100vw" motion="none" className="relative -mx-6 -mt-6 aspect-[3/2] sm:-mx-8 sm:-mt-8" />
+      <h3 className="display mt-7 text-[26px] leading-tight">
+        {s.label}
+        <span className="ml-2 align-middle text-[13px] italic tracking-normal text-body">{s.product}</span>
+      </h3>
+      <p className="mt-3 text-[15px] leading-relaxed text-body">{s.need}</p>
+      <p className="mt-3 text-[15px] leading-relaxed text-body">
+        <span className="font-medium text-ink">{get}:</span> {s.get}
+      </p>
+      <span className="mt-auto inline-flex items-center gap-2 pt-6 text-[15px] font-medium">
+        <span className="link-line">
+          {more} {s.product}
+        </span>
+        <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+      </span>
+    </Link>
+  );
+}
 
-      <div className={`relative mr-[14%] rounded-2xl bg-white p-6 pb-14 text-ink ${docShadow}`}>
-        <div className="flex items-center justify-between text-[12px]">
-          <span className="font-mono uppercase tracking-[0.08em] text-body">
-            {g.interview} · {g.minutes}
-          </span>
-          <span className="font-mono text-body">00:12:41</span>
-        </div>
-        <blockquote className="mt-4 text-[16px] leading-[1.75]">
-          {g.quote.lead}
-          <span className="marker bg-ob py-px">{g.quote.ob}</span> <span className="marker bg-ps py-px">{g.quote.ps}</span>
-          {g.quote.end}
-        </blockquote>
-      </div>
-
-      <div className={`relative z-10 -mt-8 ml-[14%] overflow-hidden rounded-2xl bg-white text-ink ${docShadow}`}>
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
-          <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-body">{g.report} · Viseria</span>
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-ac px-2.5 py-1 text-[12px] font-semibold">
-            <Check />
-            {g.signed}
-          </span>
-        </div>
-        <div className="p-6">
-          <ul className="space-y-2.5">
-            {g.coded.map(([code, text], i) => (
-              <li key={code} className="grid grid-cols-[68px_1fr] items-start gap-3">
-                <span className={`rounded-md px-2 py-0.5 text-center text-[12px] font-semibold ${codedBg[i]}`}>{code}</span>
-                <span className="text-[14px] leading-snug">{text}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="display mt-5 rounded-xl bg-cream px-4 py-3.5 text-[19px] leading-snug">{g.finding}</p>
-          <p className="mt-3 flex flex-wrap justify-between gap-2 font-mono text-[12px] text-body">
-            <span>{g.proof}</span>
-            <span>{c.signedByPsychologist}</span>
-          </p>
-        </div>
-      </div>
+/** Il pannello dell'hero: la foto di un colloquio e, sopra, una frase detta in quel colloquio */
+function HeroPanel({ lang, steps }: { lang: Locale; steps: (typeof home)["it"]["hero"]["steps"] }) {
+  return (
+    <figure className="relative isolate m-0 flex h-full min-h-[560px] items-end overflow-hidden px-4 pb-10 pt-[240px] sm:px-10">
+      <Photo lang={lang} name="interview" sizes="(min-width: 1024px) 45vw, 100vw" priority position="object-[88%_30%]" motion="breathe" marks className="absolute inset-0 -z-10" />
+      <figcaption className="anim-rise [--d:700ms] w-full max-w-[440px] border-l-2 border-orange bg-white p-7">
+        <p className="display text-[22px] italic">{steps.title}</p>
+        <ol className="mt-4 border-t border-line">
+          {steps.items.map(([title, text], i) => (
+            <li key={title} className="grid grid-cols-[2rem_1fr] border-b border-line py-3 last:border-b-0 last:pb-0">
+              <span className="display text-[18px] italic text-violet">{i + 1}</span>
+              <p className="text-[14px] leading-snug text-body">
+                <span className="font-medium text-ink">{title}</span> · {text}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </figcaption>
     </figure>
+  );
+}
+
+/** Al posto delle foto: le sigle delle persone in tessere nei colori dei codici, sfalsate */
+function TeamRing({ team }: { team: (typeof shared)["it"]["team"] }) {
+  return (
+    <div className="reveal mx-auto grid w-full max-w-[480px] grid-cols-2 gap-px bg-line p-px" aria-hidden="true">
+      {team.map((p) => (
+        <span key={p.name} className={`display flex aspect-[4/5] flex-col justify-between p-5 text-[clamp(32px,3.4vw,48px)] ${codeBg[p.code]}`}>
+          {initials(p.name)}
+          <span className="font-sans text-[13px] leading-snug tracking-normal">{p.tag}</span>
+        </span>
+      ))}
+    </div>
   );
 }

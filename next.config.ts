@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Due root layout (sito in app/[lang], portale): la 404 per indirizzi inesistenti sta in app/global-not-found.tsx
   experimental: { globalNotFound: true },
+  // Le foto del sito arrivano da Pexels (src/content/photos.ts)
+  images: { remotePatterns: [{ protocol: "https", hostname: "images.pexels.com", pathname: "/photos/**" }] },
   turbopack: {
     rules: {
       "*.css": {

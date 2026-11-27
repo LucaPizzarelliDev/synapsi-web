@@ -2,21 +2,23 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { assessments, formatDate, psychologists, reports } from "@/lib/portal";
+import { formatDate } from "@/lib/portal";
+import type { Assessment, Report } from "@/lib/portal-data";
 import { DownloadLink, Initials, StageBadge, StageTrack, surface } from "./ui";
 
 const filters = ["Tutti", "In corso", "Consegnati"] as const;
 
-export function PeopleTable() {
+/** `reports` è vuoto per i ruoli che non aprono l'archivio: per loro il link al PDF non compare */
+export function PeopleTable({ people, reports }: { people: Assessment[]; reports: Report[] }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("Tutti");
-  const rows = assessments.filter((a) =>
+  const rows = people.filter((a) =>
     filter === "Tutti" ? true : filter === "Consegnati" ? a.stage === "Consegnato" : a.stage !== "Consegnato",
   );
 
   return (
     <section className={`overflow-hidden ${surface}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-        <div role="tablist" aria-label="Filtra assessment" className="flex gap-1 rounded-full bg-cream p-1">
+        <div role="tablist" aria-label="Filtra assessment" className="flex flex-wrap gap-2">
           {filters.map((f) => (
             <button
               key={f}
@@ -24,7 +26,7 @@ export function PeopleTable() {
               type="button"
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
-              className={`min-h-8 rounded-lg px-3.5 text-[14px] transition-colors ${filter === f ? "bg-violet font-medium text-white" : "text-body hover:text-ink"}`}
+              className={`min-h-9 rounded-lg px-3.5 text-[14px] font-medium transition-colors ${filter === f ? "bg-lilac ring-1 ring-inset ring-lilac-dark" : "bg-cream-2 hover:bg-sand"}`}
             >
               {f}
             </button>
@@ -67,7 +69,7 @@ export function PeopleTable() {
                   <td className="px-3 py-3.5">
                     <StageTrack stage={a.stage} />
                   </td>
-                  <td className="px-3 py-3.5 text-body">{psychologists[a.psychologist].short}</td>
+                  <td className="px-3 py-3.5 text-body">{a.psychologist.short}</td>
                   <td className="px-3 py-3.5 text-body">{formatDate(a.started)}</td>
                   <td className="px-5 py-3.5 text-right">
                     {report ? <DownloadLink id={report.id} label="PDF" variant="ghost" /> : <span className="text-[13px] text-body">Non ancora</span>}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container, CtaBand, DotGrid, Mark, PageIntro } from "@/components/ui";
+import { Container, CtaBand, Heading, Mark, PageIntro, Section } from "@/components/ui";
 import { shared } from "@/content/shared";
 import { studio } from "@/content/studio";
 import { codeBg } from "@/lib/site";
@@ -27,6 +27,7 @@ export default async function StudioPage() {
     <>
       <PageIntro
         lang={lang}
+        photo="studio"
         label={t.intro.label}
         title={
           <>
@@ -37,20 +38,21 @@ export default async function StudioPage() {
         lead={t.intro.lead}
       />
 
-      <section className="pt-12 sm:pt-16">
+      {/* I soci: tessere pastello con la sigla al posto della foto, finché non arrivano i ritratti */}
+      <section className="bg-white py-20 sm:py-28">
         <Container>
-          <h2 className="text-[14px] font-medium text-violet">{t.founders.label}</h2>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <Heading>{t.founders.label}</Heading>
+          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {team.map((p) => (
-              <li key={p.name} className="flex flex-col overflow-hidden rounded-2xl bg-white">
-                <div className={`relative flex aspect-[4/5] items-center justify-center ${codeBg[p.code]}`}>
-                  <span className="absolute left-4 top-4 rounded-full bg-white/80 px-3 py-1 text-[13px] font-medium">{p.tag}</span>
-                  <span className="display flex h-28 w-28 items-center justify-center rounded-full bg-white/70 text-[40px]" aria-hidden="true">
+              <li key={p.name} className="reveal flex flex-col overflow-hidden rounded-card bg-cream">
+                <div className={`relative isolate flex aspect-[4/5] items-center justify-center overflow-hidden rounded-card ${codeBg[p.code]}`}>
+                  <span className="absolute left-4 top-4 rounded-pill bg-white px-3 py-1 text-[13px] font-medium">{p.tag}</span>
+                  <span className="display text-[72px] leading-none" aria-hidden="true">
                     {initials(p.name)}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5 px-5 py-5">
-                  <h3 className="display text-[22px]">{p.name}</h3>
+                  <h3 className="display text-[21px]">{p.name}</h3>
                   <p className="text-[15px] leading-relaxed text-body">{p.role}</p>
                 </div>
               </li>
@@ -60,20 +62,22 @@ export default async function StudioPage() {
         </Container>
       </section>
 
-      <Container className="pt-20 sm:pt-28">
-        <section className="relative isolate grid gap-12 overflow-hidden rounded-[20px] bg-night px-6 py-14 text-white sm:px-12 sm:py-20 lg:grid-cols-2">
-          <DotGrid className="text-white/[0.07]" />
-          <div>
-            <p className="text-[14px] font-medium text-ob">{t.research.label}</p>
-            <h2 className="display mt-3 text-balance text-[clamp(32px,4.2vw,48px)]">{t.research.title}</h2>
+      {/* La ricerca: pannello viola con il tratto lilla */}
+      <section className="bg-cream py-20 sm:py-28">
+        <Container>
+          <div className="reveal relative isolate grid gap-12 overflow-hidden rounded-card bg-night px-6 py-14 text-white sm:px-12 sm:py-20 lg:grid-cols-2">
+            <div>
+              <Section dark>{t.research.label}</Section>
+              <h2 className="display mt-5 text-balance text-[clamp(32px,4.2vw,48px)]">{t.research.title}</h2>
+            </div>
+            <div className="flex flex-col gap-6 text-lg leading-relaxed text-white/80">
+              {t.research.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-col gap-6 text-lg leading-relaxed text-white/80">
-            {t.research.paragraphs.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-        </section>
-      </Container>
+        </Container>
+      </section>
 
       <CtaBand lang={lang} title={t.cta.title} button={t.cta.button} />
     </>

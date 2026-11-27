@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AreaStatusBadge, CompanyMark, ProductChips } from "@/components/admin/ui";
 import { ActionLink, PageHeader, surface } from "@/components/portal/ui";
-import { allAreas } from "@/lib/admin";
-import { formatDate, psychologists } from "@/lib/portal";
+import { formatDay, getAreas, getCompanies } from "@/lib/console";
 
 export const metadata: Metadata = { title: "Aree e utenti" };
 
-export default function AreePage() {
+export default async function AreePage() {
+  const [areas, companies] = await Promise.all([getAreas(), getCompanies()]);
+  const short = new Map(companies.map((c) => [c.id, c.short]));
   return (
     <>
       <PageHeader
@@ -33,23 +34,23 @@ export default function AreePage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            {allAreas.map((a) => (
+            {areas.map((a) => (
               <tr key={a.id} className="transition-colors hover:bg-cream">
                 <td className="px-5 py-3.5">
                   <Link href={`/admin/areas/${a.id}`} className="flex items-center gap-3">
-                    <CompanyMark short={a.company.short} />
+                    <CompanyMark short={short.get(a.companyId) ?? ""} />
                     <span className="min-w-0">
                       <span className="block font-medium">{a.name}</span>
-                      <span className="block text-[13px] text-body">{a.company.name}</span>
+                      <span className="block text-[13px] text-body">{a.companyName}</span>
                     </span>
                   </Link>
                 </td>
                 <td className="px-3 py-3.5">
                   <ProductChips products={a.products} />
                 </td>
-                <td className="px-3 py-3.5">{psychologists[a.referent].short}</td>
-                <td className="px-3 py-3.5 tabular-nums">{a.users.length}</td>
-                <td className="px-3 py-3.5 text-body">{formatDate(a.created)}</td>
+                <td className="px-3 py-3.5">{a.referent.short}</td>
+                <td className="px-3 py-3.5 tabular-nums">{a.usersCount}</td>
+                <td className="px-3 py-3.5 text-body">{formatDay(a.created)}</td>
                 <td className="px-5 py-3.5">
                   <AreaStatusBadge status={a.status} />
                 </td>

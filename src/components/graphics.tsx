@@ -14,7 +14,7 @@ function Said({ code, children }: { code: Code; children: ReactNode }) {
 /** Bollino "rivisto/firmato" in salvia, come nel report d'esempio della home */
 function Stamp({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-ac px-3 py-1 text-[12px] font-semibold text-ink">
+    <span className="inline-flex items-center gap-1.5 rounded-pill bg-ac px-3 py-1 text-[12px] font-semibold text-ink">
       <Check />
       {children}
     </span>
@@ -24,7 +24,7 @@ function Stamp({ children }: { children: ReactNode }) {
 function Speaker({ children, strong = false }: { children: ReactNode; strong?: boolean }) {
   return (
     <span
-      className={`mt-1 inline-flex h-6 items-center justify-center self-start rounded-full px-2 font-mono text-[11px] font-medium ${
+      className={`mt-1 inline-flex h-6 items-center justify-center self-start rounded-pill px-2 font-mono text-[11px] font-medium ${
         strong ? "bg-violet text-white" : "bg-cream-2 text-body"
       }`}
     >
@@ -89,7 +89,7 @@ export function CodeLegend({ lang = "it" }: { lang?: Locale }) {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {codes.map((c) => (
             <li key={c.code} className={`flex items-start gap-3.5 rounded-2xl p-5 ${codeBg[c.code]}`}>
-              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 font-mono text-[13px] font-medium leading-none">{c.code}</span>
+              <span className="shrink-0 rounded-pill bg-white px-2.5 py-1 font-mono text-[13px] font-medium leading-none">{c.code}</span>
               <p className="text-[15px] leading-normal text-ink/80">
                 <strong className="text-ink">{c.name}.</strong> {c.text}
               </p>
@@ -229,8 +229,8 @@ export function OrgMap({ lang = "it" }: { lang?: Locale }) {
       caption={
         <span className="flex flex-wrap gap-2 text-[13px]">
           {(Object.keys(stateStyle) as State[]).map((s) => (
-            <span key={s} className="inline-flex items-center gap-2 rounded-full bg-cream py-1 pl-1.5 pr-3">
-              <span className={`h-4 w-4 rounded-[5px] ${stateStyle[s]}`} aria-hidden="true" />
+            <span key={s} className="inline-flex items-center gap-2 rounded-pill bg-cream py-1 pl-1.5 pr-3">
+              <span className={`h-4 w-4 rounded-pill ${stateStyle[s]}`} aria-hidden="true" />
               {t.states[s]}
             </span>
           ))}
@@ -259,7 +259,7 @@ export function OrgMap({ lang = "it" }: { lang?: Locale }) {
                     {name}
                   </th>
                   {(row.split("") as State[]).map((s, i) => (
-                    <td key={i} className={`h-8 rounded-lg font-mono text-[10px] ${stateStyle[s]}`}>
+                    <td key={i} className={`h-8 rounded-card font-mono text-[10px] ${stateStyle[s]}`}>
                       <span aria-hidden="true">{s}</span>
                       <span className="sr-only">{t.states[s]}</span>
                     </td>
@@ -325,19 +325,21 @@ export function PitchDiagram({ lang = "it", className = "" }: { lang?: Locale; c
 
 export function MethodSteps({ lang = "it" }: { lang?: Locale }) {
   const { methodSteps, codes } = shared[lang];
+  const tag: Code[] = ["AC", "IP", "PS", "OB"];
   return (
     <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {methodSteps.map((s, i) => {
         const last = i === methodSteps.length - 1;
         return (
-          <li key={s.n} className={`flex flex-col gap-3 rounded-2xl p-7 ${last ? "bg-ob" : "bg-white"}`}>
+          <li
+            key={s.n}
+            className={`flex flex-col gap-3 rounded-card p-7 ring-1 ring-inset ring-line ${last ? "bg-ac" : "bg-white"} ${i % 2 ? "lg:mt-12" : ""}`}
+          >
             <div className="flex items-center justify-between gap-3">
-              <span className="display flex h-12 w-12 items-center justify-center rounded-full bg-violet text-[18px] text-white">{s.n}</span>
-              <span className={`rounded-full px-3 py-1 text-[13px] font-medium ${last ? "bg-white/70 text-ink" : "bg-lavender text-violet-dark"}`}>
-                {s.who}
-              </span>
+              <span className="display flex h-11 w-11 items-center justify-center rounded-pill bg-violet text-[17px] text-white">{s.n}</span>
+              <span className={`rounded-pill px-3 py-1 text-[13px] font-medium text-ink ${last ? "bg-white" : codeBg[tag[i % tag.length]]}`}>{s.who}</span>
             </div>
-            <h3 className="display mt-3 text-[24px]">{s.title}</h3>
+            <h3 className="display mt-3 text-[22px]">{s.title}</h3>
             {s.coding && (
               <span className="flex flex-wrap gap-1.5">
                 {codes.map((c) => (
@@ -358,14 +360,14 @@ export function MethodSteps({ lang = "it" }: { lang?: Locale }) {
 export function NotWeDoList({ lang = "it" }: { lang?: Locale }) {
   const { notWeDo, notWeDoPrefix } = shared[lang];
   return (
-    <ul className="divide-y divide-line rounded-2xl bg-white px-6 sm:px-8">
-      {notWeDo.map((n) => (
-        <li key={n.what} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4.5">
-          <s className="display text-[clamp(1.4rem,2.2vw,2rem)] leading-[1.2] decoration-violet/60 decoration-2">
+    <ul className="space-y-3">
+      {notWeDo.map((n, i) => (
+        <li key={n.what} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card px-6 py-5 sm:px-7 ${i === 0 ? "bg-ip" : "bg-cream"}`}>
+          <s className="text-[clamp(1.15rem,1.8vw,1.5rem)] font-medium leading-[1.25] decoration-ink/50 decoration-2">
             <span className="sr-only">{notWeDoPrefix}</span>
             {n.what}
           </s>
-          <span className="shrink-0 rounded-full bg-ip px-3 py-1 text-[13px] text-ink">{n.why}</span>
+          <span className={`shrink-0 rounded-pill px-3 py-1 text-[13px] text-ink ${i === 0 ? "bg-white" : "bg-ip"}`}>{n.why}</span>
         </li>
       ))}
     </ul>
@@ -377,8 +379,8 @@ export function NotWeDoList({ lang = "it" }: { lang?: Locale }) {
 function FlowStep({ n, title, meta, last = false, children }: { n: string; title: string; meta: string; last?: boolean; children: ReactNode }) {
   return (
     <li className="relative grid grid-cols-[36px_1fr] gap-x-4">
-      <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full bg-violet text-[14px] font-semibold text-white">{n}</span>
-      {!last && <span aria-hidden="true" className="absolute bottom-1 left-[17px] top-11 w-0.5 rounded-full bg-lavender" />}
+      <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-pill bg-violet text-[14px] font-semibold text-white">{n}</span>
+      {!last && <span aria-hidden="true" className="absolute bottom-1 left-[17px] top-11 w-0.5 rounded-pill bg-lavender" />}
       <div className={last ? "" : "pb-7"}>
         <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h3 className="display text-[18px]">{title}</h3>
@@ -395,7 +397,7 @@ function CodedList({ items, codes }: { items: readonly (readonly string[])[]; co
     <ul className="flex flex-col gap-2.5 text-[15px] leading-snug">
       {items.map(([k, v], i) => (
         <li key={codes[i]} className="flex items-start gap-3">
-          <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[12px] font-semibold ${codeBg[codes[i]]}`}>{k}</span>
+          <span className={`shrink-0 rounded-pill px-2 py-0.5 text-[12px] font-semibold ${codeBg[codes[i]]}`}>{k}</span>
           <span>{v}</span>
         </li>
       ))}
@@ -439,7 +441,7 @@ export function EvidenceFlow({ lang = "it" }: { lang?: Locale }) {
             </div>
             <div className="mt-2.5 flex gap-1" aria-hidden="true">
               {[1, 2, 3, 4, 5].map((s) => (
-                <span key={s} className={`h-2 flex-1 rounded-full ${s <= 2 ? "bg-violet" : "bg-white/80"}`} />
+                <span key={s} className={`h-2 flex-1 rounded-pill ${s <= 2 ? "bg-violet" : "bg-white/80"}`} />
               ))}
             </div>
             <p className="display mt-3.5 text-[18px] leading-snug">{t.finding}</p>
@@ -453,7 +455,7 @@ export function EvidenceFlow({ lang = "it" }: { lang?: Locale }) {
 
 /* ---------- Hero: il flusso a step ---------- */
 
-const card = "rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(28,26,24,0.06),0_16px_40px_-24px_rgba(34,26,66,0.3)]";
+const card = "rounded-2xl bg-white p-5 ring-1 ring-inset ring-line";
 
 function CardHead({ children, aside }: { children: ReactNode; aside: ReactNode }) {
   return (
@@ -472,7 +474,7 @@ function FlowArrow({ label, className = "" }: { label: string; className?: strin
         <path d="M12 3 V31" />
         <path d="M6 26 L12 33 L18 26" />
       </svg>
-      <span className="rounded-full bg-lavender px-3 py-1 text-[12px] font-medium text-violet-dark">{label}</span>
+      <span className="rounded-pill bg-lavender px-3 py-1 text-[12px] font-medium text-violet-dark">{label}</span>
     </div>
   );
 }
@@ -484,7 +486,7 @@ export function HeroFlow({ lang = "it" }: { lang?: Locale }) {
   return (
     <figure className="m-0" aria-label={t.label}>
       <div className={`${card} mr-[12%]`}>
-        <CardHead aside={<span className="rounded-full bg-cream-2 px-2.5 py-0.5 font-mono text-[11px] normal-case tracking-normal">{t.minutes}</span>}>
+        <CardHead aside={<span className="rounded-pill bg-cream-2 px-2.5 py-0.5 font-mono text-[11px] normal-case tracking-normal">{t.minutes}</span>}>
           {t.interview}
         </CardHead>
         <blockquote className="mt-3 text-[16px] leading-[1.7]">
@@ -514,11 +516,11 @@ export function HeroFlow({ lang = "it" }: { lang?: Locale }) {
         </p>
       </div>
 
-      <div className="ml-[12%] mt-4 rounded-[20px] bg-night p-5 text-white">
+      <div className="ml-[12%] mt-4 rounded-card bg-night p-5 text-white">
         <p className="text-[13px] font-medium text-white/70">{t.toDecide}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {t.decisions.map((d) => (
-            <li key={d} className="rounded-full bg-white/15 px-3 py-1.5 text-[14px]">
+            <li key={d} className="rounded-pill bg-white/15 px-3 py-1.5 text-[14px]">
               {d}
             </li>
           ))}

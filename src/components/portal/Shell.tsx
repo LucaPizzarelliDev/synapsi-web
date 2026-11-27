@@ -4,38 +4,47 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
-import { assessments, client, prismiaCycles, psychologists, reports } from "@/lib/portal";
+import { BrandMark } from "@/components/ui";
+import type { MeArea, Section } from "@/lib/api";
+import { logout, switchArea } from "@/lib/auth-actions";
+import type { Client } from "@/lib/portal-data";
 import { Icon, icons } from "./icons";
 
-// Gruppi della barra laterale. Il pallino colorato è il prodotto (stessi colori dei codici sul sito)
-const groups: { label?: string; items: { href: string; label: string; hint?: string; dot?: string; icon: string; count?: number }[] }[] = [
+type Item = { href: string; label: string; hint?: string; dot?: string; icon: string; count?: number; section?: Section };
+
+// Gruppi della barra laterale. Il pallino colorato è il prodotto (stessi colori dei codici sul sito).
+// Le voci che il ruolo non può aprire non compaiono (il server le rifiuta comunque)
+const allGroups = (reportsCount: number): { label?: string; items: Item[] }[] => [
   { items: [{ href: "/portal", label: "Panoramica", icon: icons.home }] },
   {
     label: "Assessment",
     items: [
-      { href: "/portal/people", label: "Persone", hint: "Viseria", dot: "bg-ob", icon: icons.people, count: assessments.length },
-      { href: "/portal/managers", label: "Manager", hint: "Prismia", dot: "bg-ps", icon: icons.user, count: prismiaCycles.length },
-      { href: "/portal/organization", label: "Organizzazione", hint: "Chimeria", dot: "bg-ac", icon: icons.org },
+      { href: "/portal/people", label: "Persone", hint: "Viseria", dot: "bg-ob", icon: icons.people, section: "people" },
+      { href: "/portal/managers", label: "Manager", hint: "Prismia", dot: "bg-ps", icon: icons.user, section: "managers" },
+      { href: "/portal/organization", label: "Organizzazione", hint: "Chimeria", dot: "bg-ac", icon: icons.org, section: "organization" },
     ],
   },
   {
     label: "Archivio",
     items: [
-      { href: "/portal/reports", label: "Report e documenti", icon: icons.doc, count: reports.length },
+      { href: "/portal/reports", label: "Report e documenti", icon: icons.doc, count: reportsCount, section: "reports" },
       { href: "/portal/account", label: "Account e privacy", icon: icons.lock },
     ],
   },
 ];
 
-const titles: Record<string, string> = Object.fromEntries(groups.flatMap((g) => g.items.map((i) => [i.href, i.label])));
+const visibleGroups = (sections: Section[], reportsCount: number) =>
+  allGroups(reportsCount)
+    .map((g) => ({ ...g, items: g.items.filter((i) => !i.section || sections.includes(i.section)) }))
+    .filter((g) => g.items.length > 0);
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({ groups, onNavigate }: { groups: ReturnType<typeof visibleGroups>; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <div className="flex flex-col gap-5">
       {groups.map((g, gi) => (
         <div key={gi}>
-          {g.label && <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-body/70">{g.label}</p>}
+          {g.label && <p className="px-2.5 pb-1.5 text-[12px] text-body">{g.label}</p>}
           <ul className="flex flex-col gap-0.5">
             {g.items.map((item) => {
               const active = item.href === "/portal" ? pathname === "/portal" : pathname.startsWith(item.href);
@@ -45,11 +54,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
-                    className={`group flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-[14px] transition-colors ${
-                      active ? "bg-white font-medium text-ink shadow-[0_1px_2px_rgba(28,26,24,0.06)]" : "text-body hover:bg-white/60 hover:text-ink"
+                    className={`group flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-[14px] transition-colors ${
+                      active ? "bg-cream-2 font-medium text-ink" : "text-ink hover:bg-cream"
                     }`}
                   >
-                    <span className={active ? "text-violet" : "text-body/70 group-hover:text-ink"}>
+                    <span className={active ? "text-ink" : "text-body group-hover:text-ink"}>
                       <Icon d={item.icon} className="h-[17px] w-[17px]" />
                     </span>
                     <span className="flex-1">{item.label}</span>
@@ -71,42 +80,90 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function PortalShell({ children }: { children: ReactNode }) {
+/** Chi ha un ruolo in più aree sceglie quale guardare; con un'area sola non compare */
+function AreaSwitch({ areas, current }: { areas: MeArea[]; current: string }) {
+  if (areas.length < 2) return null;
+  return (
+    <form action={switchArea} className="flex items-center gap-2">
+      <label htmlFor="area" className="sr-only">
+        Area del portale
+      </label>
+      <select
+        id="area"
+        name="areaId"
+        defaultValue={current}
+        onChange={(e) => e.currentTarget.form?.requestSubmit()}
+        className="h-9 min-w-0 flex-1 rounded-xl bg-white px-2.5 text-[13px] ring-1 ring-inset ring-line focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+      >
+        {areas.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.companyName} · {a.name}
+          </option>
+        ))}
+      </select>
+      {/* Senza JavaScript il cambio parte da qui */}
+      <noscript>
+        <button type="submit" className="h-9 rounded-xl px-3 text-[13px] ring-1 ring-inset ring-line">
+          Apri
+        </button>
+      </noscript>
+    </form>
+  );
+}
+
+const logoutClient = logout.bind(null, "client");
+
+type Props = {
+  client: Client;
+  me: { name: string };
+  area: MeArea;
+  areas: MeArea[];
+  reportsCount: number;
+  children: ReactNode;
+};
+
+/** I dati (azienda, chi è collegato, sezioni visibili) arrivano dal layout, che li legge dal server */
+export function PortalShell({ client, me, area, areas, reportsCount, children }: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const ref = psychologists.gilli;
+  const ref = client.referent;
+  const groups = visibleGroups(area.sections, reportsCount);
+  const titles: Record<string, string> = Object.fromEntries(groups.flatMap((g) => g.items.map((i) => [i.href, i.label])));
+  const meInitials = me.name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2);
   const section = Object.entries(titles)
     .filter(([href]) => (href === "/portal" ? pathname === "/portal" : pathname.startsWith(href)))
     .map(([, label]) => label)[0];
 
   return (
-    <div className="min-h-full bg-cream-2/60 lg:grid lg:grid-cols-[260px_1fr] print:bg-white">
-      {/* Barra laterale */}
-      <aside className="hidden flex-col gap-5 px-3 py-4 print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen">
-        <div className="px-2 pt-1">
-          <Logo href="/portal" />
-        </div>
-
-        {/* Spazio di lavoro: il cliente */}
-        <div className="flex items-center gap-3 rounded-xl bg-white p-2.5 shadow-[0_1px_2px_rgba(28,26,24,0.06)]">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-night font-mono text-[12px] font-medium text-white" aria-hidden="true">
-            {client.short}
-          </span>
+    <div className="min-h-full bg-white lg:grid lg:grid-cols-[256px_1fr] print:bg-white">
+      {/* Barra laterale bianca con il bordo, come l'app del riferimento: in alto l'azienda cliente */}
+      <aside className="hidden flex-col gap-5 border-r border-line px-3 py-4 print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <Link href="/portal" className="flex items-center gap-3 rounded-lg p-1.5 hover:bg-cream">
+          <BrandMark className="h-10 w-10 shrink-0" />
           <span className="min-w-0">
-            <span className="block truncate text-[14px] font-medium leading-tight">{client.name}</span>
-            <span className="block truncate text-[12px] text-body">{client.sector}</span>
+            <span className="block truncate text-[15px] font-semibold leading-tight">{client.name}</span>
+            <span className="block truncate text-[12px] text-body">{areas.length > 1 ? client.areaName : client.sector}</span>
           </span>
-        </div>
+        </Link>
+
+        <AreaSwitch areas={areas} current={area.id} />
 
         <nav aria-label="Portale" className="flex-1 overflow-y-auto">
-          <NavList />
+          <NavList groups={groups} />
         </nav>
 
         {/* Il referente: una persona, non un servizio clienti */}
-        <div className="rounded-xl bg-white p-4 shadow-[0_1px_2px_rgba(28,26,24,0.06)]">
+        <div className="rounded-xl border border-line bg-cream p-3.5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-ps text-[14px] font-semibold text-violet-dark" aria-hidden="true">
-              AG
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ps text-[14px] font-semibold text-ink" aria-hidden="true">
+              {ref.short
+                .split(" ")
+                .map((p) => p[0])
+                .join("")}
             </span>
             <span>
               <span className="block text-[14px] font-medium leading-tight">{ref.name}</span>
@@ -115,21 +172,21 @@ export function PortalShell({ children }: { children: ReactNode }) {
           </div>
           <a
             href="mailto:info@synapsi-analytics.it"
-            className="mt-3 flex min-h-10 items-center justify-center rounded-lg bg-cream text-[13px] font-medium text-ink transition-colors hover:bg-lavender hover:text-violet-dark"
+            className="mt-3 flex min-h-10 items-center justify-center rounded-xl bg-violet text-[13px] font-medium text-white transition-colors hover:bg-violet-dark"
           >
             Scrivi al referente
           </a>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col lg:py-2 lg:pr-2">
+      <div className="flex min-w-0 flex-col">
         {/* Pannello di lavoro */}
-        <div className="flex min-h-full flex-1 flex-col bg-snow lg:rounded-2xl lg:shadow-[0_0_0_1px_rgba(28,26,24,0.05),0_2px_8px_-2px_rgba(28,26,24,0.06)] print:bg-white print:shadow-none">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-line/70 bg-snow/90 px-4 backdrop-blur print:hidden sm:px-6 lg:top-2 lg:rounded-t-[20px] lg:px-8">
+        <div className="flex min-h-full flex-1 flex-col bg-white print:bg-white print:shadow-none">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-white px-4 print:hidden sm:px-6 lg:px-10">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-cream lg:hidden"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl ring-1 ring-inset ring-line lg:hidden"
                 aria-expanded={open}
                 aria-controls="portale-menu"
                 aria-label={open ? "Chiudi menu" : "Apri menu"}
@@ -147,31 +204,34 @@ export function PortalShell({ children }: { children: ReactNode }) {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="hidden items-center gap-1.5 rounded-md bg-ob/70 px-2.5 py-1 text-[12px] font-medium text-ink sm:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-ink/60" aria-hidden="true" />
-                Ambiente di esempio
-              </span>
               <span className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet text-[12px] font-semibold text-white" aria-hidden="true">
-                  {client.user.initials}
+                  {meInitials}
                 </span>
                 <span className="hidden text-[13px] leading-tight xl:block">
-                  <span className="block font-medium">{client.user.name}</span>
-                  <span className="block text-body">{client.user.role}</span>
+                  <span className="block font-medium">{me.name}</span>
+                  <span className="block text-body">{area.role}</span>
                 </span>
               </span>
-              <Link href="/portal/login" className="hidden rounded-lg px-2 py-1 text-[13px] text-body hover:bg-cream hover:text-ink sm:inline">
-                Esci
-              </Link>
+              <form action={logoutClient} className="hidden sm:block">
+                <button type="submit" className="inline-flex h-9 items-center rounded-xl px-3 text-[13px] font-medium ring-1 ring-inset ring-line hover:bg-cream">
+                  Esci
+                </button>
+              </form>
             </div>
           </header>
 
           {open && (
-            <nav id="portale-menu" aria-label="Portale mobile" className="border-b border-line bg-cream-2/60 px-3 py-4 lg:hidden">
-              <NavList onNavigate={() => setOpen(false)} />
-              <Link href="/portal/login" className="mt-3 flex min-h-9 items-center rounded-lg px-3 text-[14px] text-body hover:bg-white">
-                Esci
-              </Link>
+            <nav id="portale-menu" aria-label="Portale mobile" className="border-b border-line bg-white px-3 py-4 lg:hidden">
+              <div className="mb-4">
+                <AreaSwitch areas={areas} current={area.id} />
+              </div>
+              <NavList groups={groups} onNavigate={() => setOpen(false)} />
+              <form action={logoutClient}>
+                <button type="submit" className="mt-3 flex min-h-9 w-full items-center rounded-lg px-2.5 text-[14px] text-body hover:bg-cream">
+                  Esci
+                </button>
+              </form>
             </nav>
           )}
 
